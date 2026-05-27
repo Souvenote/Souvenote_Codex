@@ -174,14 +174,14 @@ export default function OptionsPage() {
               className={`${cormorant.className} italic text-2xl sm:text-4xl font-light`}
               style={{ color: "var(--text-primary)" }}
             >
-              How do you want to create your card?
+              Personalize a Template
             </h1>
             <p
               className="font-extralight text-xs sm:text-sm max-w-lg mx-auto"
               style={{ color: "var(--text-secondary)" }}
             >
-              Pick a path. Credit-gated tools open after you add a pack;
-              browsing and saved work stay available.
+              Start with a curated design, or choose another creation path
+              below. Credit-gated tools open after you add a pack.
             </p>
           </div>
 

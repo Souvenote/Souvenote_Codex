@@ -727,7 +727,7 @@ export default function Home() {
                 style={{ height: footerSpacerHeight, overflow: 'hidden', backgroundColor: 'var(--bg-primary)' }}
             >
                 <div className="h-[215px] flex items-center justify-center pt-6">
-                    <Image src="/MainLogo.png" alt="Souvenote" width={800} height={280} className="w-full max-w-[800px] px-4 scale-[0.9]" style={{ opacity: 0.25 }} />
+                    <Image src="/assets/MainLogo.png" alt="Souvenote" width={800} height={280} className="w-full max-w-[800px] px-4 scale-[0.9]" style={{ opacity: 0.25 }} />
                 </div>
             </motion.div>
 

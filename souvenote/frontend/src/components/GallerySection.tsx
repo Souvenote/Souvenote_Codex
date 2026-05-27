@@ -29,6 +29,8 @@ export default function GallerySection({
     // One-shot state: once true, never reverts.
     const [phaseAComplete, setPhaseAComplete] = useState(!!prefersReducedMotion);
     const [carouselActive, setCarouselActive] = useState(!!prefersReducedMotion);
+    const phaseAReady = !!prefersReducedMotion || phaseAComplete;
+    const carouselReady = !!prefersReducedMotion || carouselActive;
 
     // Phase A: scroll-linked progress.
     const { scrollYProgress } = useScroll({
@@ -59,11 +61,11 @@ export default function GallerySection({
 
     // Activate carousel 1.5s after Phase B begins.
     useEffect(() => {
-        if (phaseAComplete && !carouselActive) {
+        if (phaseAReady && !carouselReady) {
             const timer = setTimeout(() => setCarouselActive(true), 1500);
             return () => clearTimeout(timer);
         }
-    }, [phaseAComplete, carouselActive]);
+    }, [phaseAReady, carouselReady]);
 
     return (
         <section
@@ -75,7 +77,7 @@ export default function GallerySection({
                     <motion.div
                         className="hidden lg:block absolute left-0 top-0 w-[0.125rem]"
                         style={{
-                            height: phaseAComplete ? '100%' : goldLineHeight,
+                            height: phaseAReady ? '100%' : goldLineHeight,
                             background:
                                 'linear-gradient(to bottom, var(--gold), var(--platinum-hi), transparent)',
                         }}
@@ -84,8 +86,8 @@ export default function GallerySection({
                     <motion.p
                         className={`${poppinsClassName} section-label text-[var(--gold)] mb-3`}
                         initial={false}
-                        animate={{ opacity: phaseAComplete ? 1 : 0 }}
-                        transition={{ duration: 0.5, delay: phaseAComplete ? 1.1 : 0 }}
+                        animate={{ opacity: phaseAReady ? 1 : 0 }}
+                        transition={{ duration: 0.5, delay: phaseAReady ? 1.1 : 0 }}
                     >
                         Gallery
                     </motion.p>
@@ -114,14 +116,14 @@ export default function GallerySection({
                                     }}
                                     initial={false}
                                     animate={
-                                        phaseAComplete
+                                        phaseAReady
                                             ? { x: 0, opacity: 1 }
                                             : { x: -50, opacity: 0 }
                                     }
                                     transition={{
                                         duration: 0.7,
                                         ease: [0.22, 1, 0.36, 1],
-                                        delay: phaseAComplete ? 0.5 + i * 0.12 : 0,
+                                        delay: phaseAReady ? 0.5 + i * 0.12 : 0,
                                     }}
                                 >
                                     {word}
@@ -133,8 +135,8 @@ export default function GallerySection({
                     <motion.p
                         className={`${poppinsClassName} font-extralight text-[var(--text-muted)] mt-3 text-[0.9375rem] tracking-wide leading-relaxed`}
                         initial={false}
-                        animate={{ opacity: phaseAComplete ? 1 : 0 }}
-                        transition={{ duration: 0.5, delay: phaseAComplete ? 1.2 : 0 }}
+                        animate={{ opacity: phaseAReady ? 1 : 0 }}
+                        transition={{ duration: 0.5, delay: phaseAReady ? 1.2 : 0 }}
                     >
                         Swipe through example cards &mdash; each one comes with a
                         personalized song.
@@ -143,10 +145,10 @@ export default function GallerySection({
 
                 <div className="flex-1 min-w-0 max-w-[48.1875rem]">
                     <CardCarousel
-                        phaseAComplete={phaseAComplete}
-                        carouselActive={carouselActive}
-                        middleCardFilter={phaseAComplete ? undefined : middleCardFilter}
-                        middleCardOpacity={phaseAComplete ? undefined : middleCardOpacity}
+                        phaseAComplete={phaseAReady}
+                        carouselActive={carouselReady}
+                        middleCardFilter={phaseAReady ? undefined : middleCardFilter}
+                        middleCardOpacity={phaseAReady ? undefined : middleCardOpacity}
                     />
                 </div>
             </div>
