@@ -1,0 +1,201 @@
+'use client';
+
+import { useState, useRef, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import WelcomePopup from '@/components/WelcomePopup';
+import FormatModal, { type CardAction, type CardFormat } from '@/components/FormatModal';
+import PersonalizationFlow from '@/components/PersonalizationFlow';
+
+type Category = 'Birthday' | 'Anniversary' | 'Wedding' | 'Thank You' | 'Holiday';
+
+interface Card {
+  id: number;
+  title: string;
+  category: Category;
+}
+
+const cards: Card[] = [
+  { id: 1, title: 'Balloon Bash', category: 'Birthday' },
+  { id: 2, title: 'Confetti Celebration', category: 'Birthday' },
+  { id: 3, title: 'Years Together', category: 'Anniversary' },
+  { id: 4, title: 'Forever Yours', category: 'Anniversary' },
+  { id: 5, title: 'Happily Ever After', category: 'Wedding' },
+  { id: 6, title: 'Two Become One', category: 'Wedding' },
+  { id: 7, title: 'Grateful Heart', category: 'Thank You' },
+  { id: 8, title: 'Season of Joy', category: 'Holiday' },
+];
+
+const categories: Category[] = ['Birthday', 'Anniversary', 'Wedding', 'Thank You', 'Holiday'];
+
+export default function CardsPage() {
+  const router = useRouter();
+  const [activeFilter, setActiveFilter] = useState<Category | null>(null);
+  const [search, setSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [formatModalOpen, setFormatModalOpen] = useState(false);
+  const [selectedFormat, setSelectedFormat] = useState<CardFormat | null>(null);
+  const [personalizationOpen, setPersonalizationOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const pendingActionRef = useRef<CardAction | null>(null);
+
+  const handleAction = (action: CardAction) => {
+    if (action === 'build') {
+      router.push('/create');
+      return;
+    }
+    pendingActionRef.current = action;
+    setFormatModalOpen(true);
+  };
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const handleFormatSelect = (format: CardFormat) => {
+    setSelectedFormat(format);
+    setFormatModalOpen(false);
+    if (pendingActionRef.current === 'personalize') {
+      setPersonalizationOpen(true);
+    } else {
+      const label = format === 'physical' ? 'Physical card (CDN $9.99)' : 'Digital card (CDN $2.99)';
+      showToast(`${label} added! Checkout coming soon.`);
+    }
+  };
+
+  const filteredCards = useMemo(() => {
+    let result = cards;
+    if (activeFilter) result = result.filter((c) => c.category === activeFilter);
+    if (search.trim()) result = result.filter((c) => c.title.toLowerCase().includes(search.toLowerCase()));
+    return result;
+  }, [activeFilter, search]);
+
+  return (
+    <main className="grow flex flex-col pt-24 font-sans" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+      <WelcomePopup />
+
+      {/* Toast */}
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 text-sm px-5 py-3 rounded-lg shadow-lg z-50 transition-all"
+          style={{ background: 'var(--bg-cream)', border: '1px solid rgba(183,110,121,0.3)', color: 'var(--text-primary)' }}>
+          {toast}
+        </div>
+      )}
+
+      <FormatModal
+        open={formatModalOpen}
+        onClose={() => setFormatModalOpen(false)}
+        onSelect={handleFormatSelect}
+      />
+
+      <PersonalizationFlow
+        open={personalizationOpen}
+        format={selectedFormat}
+        onClose={() => setPersonalizationOpen(false)}
+        onComplete={() => router.push('/review')}
+      />
+
+      {/* Filter bar */}
+      <div className="px-6 py-3 flex items-center justify-between" style={{ background: 'var(--bg-warm)', borderBottom: '1px solid rgba(183,110,121,0.15)' }}>
+        <div className="flex space-x-3 overflow-x-auto hide-scrollbar">
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => setActiveFilter(activeFilter === category ? null : category)}
+              className={`px-4 py-1.5 text-sm font-medium border rounded whitespace-nowrap cursor-pointer transition-all ${
+                activeFilter === category
+                  ? 'border-[var(--accent-bronze)] bg-[var(--accent-bronze)]/10'
+                  : 'border-[rgba(183,110,121,0.2)] hover:border-[var(--accent-bronze)]'
+              }`}
+              style={{ color: activeFilter === category ? 'var(--accent-bronze)' : 'var(--text-secondary)' }}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div className="ml-4 pl-4 flex items-center gap-2">
+          {searchOpen && (
+            <input
+              autoFocus
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search cards…"
+              className="input-dark text-sm rounded px-3 py-1 w-40 transition-all"
+            />
+          )}
+          <button
+            aria-label="Search"
+            onClick={() => { setSearchOpen((v) => !v); if (searchOpen) setSearch(''); }}
+            className="transition-colors cursor-pointer"
+            style={{ color: 'var(--text-muted)' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--accent-bronze)')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+          >
+            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Card grid */}
+      <div className="p-6 md:p-8 grid grid-cols-1 xl:grid-cols-2 gap-y-16 gap-x-12 max-w-[87.5rem] mx-auto w-full">
+        {filteredCards.length === 0 ? (
+          <div className="col-span-full text-center py-20 text-sm" style={{ color: 'var(--text-muted)' }}>
+            No cards found.
+          </div>
+        ) : (
+          filteredCards.map((card) => (
+            <div key={card.id} className="flex flex-col">
+              <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>{card.title}</h3>
+
+              {/* Card previews */}
+              <div className="flex space-x-6 items-end mb-6">
+                {/* Physical — smaller */}
+                <div className="w-28 shrink-0">
+                  <div className="text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Physical</div>
+                  <div className="w-full aspect-[5/7] flex items-center justify-center text-xs font-medium"
+                    style={{ background: 'var(--bg-cream)', border: '1px solid rgba(183,110,121,0.2)', color: 'var(--text-muted)' }}>
+                    5 × 7
+                  </div>
+                </div>
+                {/* Digital — larger/dominant */}
+                <div className="flex-1">
+                  <div className="text-sm font-semibold mb-2" style={{ color: 'var(--text-secondary)' }}>Digital</div>
+                  <div className="w-full aspect-[9/16] flex items-center justify-center text-xs font-medium"
+                    style={{ background: 'var(--bg-cream)', border: '1px solid rgba(183,110,121,0.2)', color: 'var(--text-muted)' }}>
+                    9 × 16
+                  </div>
+                </div>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex flex-wrap gap-3">
+                <button
+                  onClick={() => handleAction('select')}
+                  className="btn-dark-primary px-5 py-2.5 text-sm font-medium cursor-pointer rounded"
+                >
+                  Select as is
+                </button>
+                <button
+                  onClick={() => handleAction('personalize')}
+                  className="btn-dark-secondary px-5 py-2.5 text-sm font-medium cursor-pointer rounded"
+                >
+                  Personalize
+                </button>
+                <button
+                  onClick={() => handleAction('build')}
+                  className="btn-dark-secondary px-5 py-2.5 text-sm font-medium cursor-pointer rounded"
+                >
+                  Build My Own
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </main>
+  );
+}

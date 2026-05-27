@@ -1,0 +1,622 @@
+@import "tailwindcss";
+
+/* ── CSS Variables ──────────────────────────────────── */
+:root {
+  /* Core palette — n8n-inspired near-black */
+  --bg-primary: #08080B;
+  --bg-warm:    #0B0B0F;
+  --bg-cream:   #101014;
+  --bg-deep:    #050507;
+  --bg-deep-end:#000000;
+
+  /* Text */
+  --text-primary:   #E8EAEE;
+  --text-secondary: #B4B8C1;
+  --text-muted:     #7C818B;
+
+  /* Platinum / Silver — UI chrome */
+  --platinum-hi:  #E8EAEE;
+  --platinum-mid: #B4B8C1;
+  --platinum-lo:  #5A5F68;
+
+  /* Gold — brand accent + primary CTA */
+  --gold:     #D4AF37;
+  --gold-hi:  #F1D074;
+  --gold-lo:  #8A7224;
+
+  /* Rose gold — emotional accent only */
+  --rose-gold:    #C88B86;
+  --rose-gold-hi: #E5B8B1;
+
+  /* Back-compat aliases so existing class names keep working */
+  --accent-gold:      var(--gold);
+  --accent-champagne: var(--gold-hi);
+  --accent-bronze:    var(--rose-gold);
+  --accent-umber:     var(--rose-gold-hi);
+
+  /* Primary CTA (gold) */
+  --btn-top:  var(--gold-hi);
+  --btn-mid:  var(--gold);
+  --btn-base: var(--gold-lo);
+
+  /* Utility */
+  --divider:      rgba(232,234,238,0.08);
+  --glass:        rgba(10,10,14,0.72);
+  --glass-border: rgba(232,234,238,0.08);
+
+}
+
+/* ── Scrollbar hide ─────────────────────────────────── */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Keyframes ──────────────────────────────────────── */
+@keyframes revealUp {
+  0% { opacity: 0; transform: translateY(40px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes revealScale {
+  0% { opacity: 0; transform: scale(0.88) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0); }
+  50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.3); }
+}
+
+@keyframes drawLine {
+  0% { width: 0; }
+  100% { width: 100%; }
+}
+
+@keyframes drawLineV {
+  0% { height: 0; }
+  100% { height: 100%; }
+}
+
+@keyframes slideInLeft {
+  0% { opacity: 0; transform: translateX(-60px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  0% { opacity: 0; transform: translateX(60px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes stampIn {
+  0% { opacity: 0; transform: scale(0.5) rotate(-12deg); }
+  60% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-4px) rotate(0.5deg); }
+  66% { transform: translateY(2px) rotate(-0.3deg); }
+}
+
+/* ── Reveal classes ─────────────────────────────────── */
+.reveal-up {
+  opacity: 0;
+  animation: revealUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reveal-scale {
+  opacity: 0;
+  animation: revealScale 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 0.7s ease forwards;
+}
+
+.slide-left {
+  opacity: 0;
+  animation: slideInLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.slide-right {
+  opacity: 0;
+  animation: slideInRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.35s; }
+.delay-4 { animation-delay: 0.5s; }
+.delay-5 { animation-delay: 0.65s; }
+.delay-6 { animation-delay: 0.8s; }
+.delay-7 { animation-delay: 0.95s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up,
+  .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── Button matte gradient — PRIMARY CTA (gold) ─────── */
+.btn-matte {
+  background: linear-gradient(to bottom, var(--gold-hi), var(--gold), var(--gold-lo));
+  color: #0B0B0F;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2px 10px rgba(212,175,55,0.22), inset 0 1px 0 rgba(255,235,180,0.45);
+}
+.btn-matte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(255,245,210,0.22), transparent 50%, rgba(0,0,0,0.10));
+  pointer-events: none;
+}
+.btn-matte:hover {
+  background: linear-gradient(to bottom, #F6DE8C, #E2BF4C, #9E8329);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,245,210,0.5);
+}
+.btn-matte:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(212,175,55,0.2), inset 0 2px 4px rgba(0,0,0,0.15);
+}
+.btn-matte::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,248,220,0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0s;
+  pointer-events: none;
+}
+.btn-matte:hover::before {
+  left: 140%;
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Button platinum — secondary silver variant ─────── */
+.btn-platinum {
+  background: linear-gradient(to bottom, var(--platinum-hi), var(--platinum-mid), #7C818B);
+  color: #0B0B0F;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.btn-platinum::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.18), transparent 50%, rgba(0,0,0,0.08));
+  pointer-events: none;
+}
+.btn-platinum:hover {
+  background: linear-gradient(to bottom, #F1F3F7, #C7CBD3, #7C818B);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.btn-platinum:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2), inset 0 2px 4px rgba(0,0,0,0.1);
+}
+.btn-platinum::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  transform: skewX(-20deg);
+  transition: left 0s;
+  pointer-events: none;
+}
+.btn-platinum:hover::before {
+  left: 140%;
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-arrow {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-4px) translateY(0.5px);
+  transition: max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.3s ease,
+              transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-matte:hover .btn-arrow {
+  max-width: 1.5em;
+  opacity: 1;
+  transform: translateX(6px) translateY(0.5px);
+}
+
+/* ── Glass card ─────────────────────────────────────── */
+.glass-card {
+  background: rgba(12, 12, 16, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(232, 234, 238, 0.06);
+  transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Ambient depth (sits behind content; keeps solid section color readable) ── */
+.section-ambiance {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Ornamental divider ─────────────────────────────── */
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 2rem 0;
+  background: var(--bg-primary);
+}
+.ornament-divider::before,
+.ornament-divider::after {
+  content: '';
+  height: 1px;
+  width: 80px;
+  background: linear-gradient(to right, transparent, var(--platinum-mid), var(--gold), var(--platinum-mid), transparent);
+}
+.ornament-divider .diamond {
+  width: 5px;
+  height: 5px;
+  background: var(--rose-gold);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  position: relative;
+}
+.ornament-divider .diamond::before,
+.ornament-divider .diamond::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--platinum-mid);
+  transform: rotate(0deg);
+  opacity: 0.4;
+}
+.ornament-divider .diamond::before { left: -14px; top: 1px; }
+.ornament-divider .diamond::after { right: -14px; top: 1px; }
+
+/* ── Animated gold underline ────────────────────────── */
+.gold-underline {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.05em 8px;
+  background-image: linear-gradient(to right, var(--platinum-mid), var(--platinum-hi), var(--gold-hi), var(--gold), var(--gold-hi), var(--platinum-hi), var(--platinum-mid));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 0;
+  transition: background-size 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+  border-radius: 4px;
+}
+.gold-underline::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(to right, var(--platinum-mid), var(--platinum-hi), var(--gold-hi), var(--gold), var(--gold-hi), var(--platinum-hi), var(--platinum-mid));
+  animation: drawLine 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
+  width: 0;
+  border-radius: 8px;
+  transition: opacity 0.3s ease;
+}
+.gold-underline:hover {
+  background-size: 100% 100%;
+  color: var(--platinum-hi);
+  animation: goldGlimmer 3.5s ease-in-out infinite;
+}
+.gold-underline:hover::after {
+  opacity: 0;
+}
+
+@keyframes goldGlimmer {
+  0%, 100% { filter: brightness(1) saturate(1); }
+  50%       { filter: brightness(1.07) saturate(1.1); }
+}
+
+/* ── Hover 3D tilt effect ───────────────────────────── */
+.hover-3d {
+  position: relative;
+  perspective: 700px;
+}
+.hover-3d > *:first-child {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  will-change: transform;
+}
+/* 8 invisible hover-zone divs positioned in a 3×3 grid (no center) */
+.hover-3d > div:nth-child(n+2) {
+  position: absolute;
+  z-index: 10;
+  width: 33.33%;
+  height: 33.33%;
+}
+.hover-3d > div:nth-child(2) { top: 0;       left: 0;      }
+.hover-3d > div:nth-child(3) { top: 0;       left: 33.33%; }
+.hover-3d > div:nth-child(4) { top: 0;       left: 66.66%; }
+.hover-3d > div:nth-child(5) { top: 33.33%;  left: 0;      }
+.hover-3d > div:nth-child(6) { top: 33.33%;  left: 66.66%; }
+.hover-3d > div:nth-child(7) { top: 66.66%;  left: 0;      }
+.hover-3d > div:nth-child(8) { top: 66.66%;  left: 33.33%; }
+.hover-3d > div:nth-child(9) { top: 66.66%;  left: 66.66%; }
+/* Tilt per zone */
+.hover-3d:has(> div:nth-child(2):hover) > *:first-child { transform: rotateX(10deg) rotateY(-10deg); }
+.hover-3d:has(> div:nth-child(3):hover) > *:first-child { transform: rotateX(10deg) rotateY(0deg);   }
+.hover-3d:has(> div:nth-child(4):hover) > *:first-child { transform: rotateX(10deg) rotateY(10deg);  }
+.hover-3d:has(> div:nth-child(5):hover) > *:first-child { transform: rotateX(0deg)  rotateY(-10deg); }
+.hover-3d:has(> div:nth-child(6):hover) > *:first-child { transform: rotateX(0deg)  rotateY(10deg);  }
+.hover-3d:has(> div:nth-child(7):hover) > *:first-child { transform: rotateX(-10deg) rotateY(-10deg);}
+.hover-3d:has(> div:nth-child(8):hover) > *:first-child { transform: rotateX(-10deg) rotateY(0deg);  }
+.hover-3d:has(> div:nth-child(9):hover) > *:first-child { transform: rotateX(-10deg) rotateY(10deg); }
+/* Back card chained tilt — driven by front card (.front-3d) hover zones via parent .card-stack */
+.back-card-inner {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.card-stack:has(.front-3d > div:nth-child(2):hover) .back-card-inner { transform: rotateX(2deg) rotateY(-2deg); }
+.card-stack:has(.front-3d > div:nth-child(3):hover) .back-card-inner { transform: rotateX(2deg) rotateY(0deg);  }
+.card-stack:has(.front-3d > div:nth-child(4):hover) .back-card-inner { transform: rotateX(2deg) rotateY(2deg);  }
+.card-stack:has(.front-3d > div:nth-child(5):hover) .back-card-inner { transform: rotateX(0deg) rotateY(-2deg); }
+.card-stack:has(.front-3d > div:nth-child(6):hover) .back-card-inner { transform: rotateX(0deg) rotateY(2deg);  }
+.card-stack:has(.front-3d > div:nth-child(7):hover) .back-card-inner { transform: rotateX(-2deg) rotateY(-2deg);}
+.card-stack:has(.front-3d > div:nth-child(8):hover) .back-card-inner { transform: rotateX(-2deg) rotateY(0deg); }
+.card-stack:has(.front-3d > div:nth-child(9):hover) .back-card-inner { transform: rotateX(-2deg) rotateY(2deg); }
+
+
+/* ── Card hover lift ────────────────────────────────── */
+.card-lift {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  will-change: transform;
+}
+.card-lift:hover {
+  transform: translateY(-10px) scale(1.015);
+  box-shadow: 0 24px 48px rgba(183, 110, 121, 0.15);
+}
+
+/* ── Step number watermark ──────────────────────────── */
+.step-number {
+  background: linear-gradient(135deg, var(--accent-umber), var(--accent-bronze));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Noise texture overlay ──────────────────────────── */
+.noise-overlay { position: relative; }
+.noise-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── FAQ item styling ───────────────────────────────── */
+.faq-item {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--platinum-mid), var(--gold), var(--platinum-mid), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.faq-item:hover::before,
+.faq-item-open::before {
+  opacity: 1;
+}
+.faq-item-open {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.05) 0%, rgba(12, 12, 16, 0.6) 100%);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/* ── Video play button pulse ────────────────────────── */
+.play-btn {
+  animation: pulseGlow 2.5s ease-in-out infinite;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.play-btn:hover {
+  transform: scale(1.12);
+  background: rgba(26, 26, 33, 0.75) !important;
+}
+
+/* ── Footer link underline animation ────────────────── */
+.footer-link {
+  position: relative;
+  transition: color 0.3s ease;
+}
+.footer-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--accent-bronze);
+  transition: width 0.3s ease;
+}
+.footer-link:hover::after { width: 100%; }
+
+/* ── Carousel card shimmer on hover ─────────────────── */
+.card-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.card-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(217, 166, 160, 0.12), transparent);
+  transform: translateX(-200%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.card-shimmer:hover::after { transform: translateX(300%); }
+
+/* ── Chat widget ────────────────────────────────────── */
+.chat-widget {
+  animation: float 3.5s ease-in-out infinite;
+}
+
+/* ── Stamp corner decoration ────────────────────────── */
+.stamp-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: var(--gold);
+  opacity: 0.4;
+  pointer-events: none;
+}
+.stamp-corner-tl { top: 12px; left: 12px; border-top: 2px solid; border-left: 2px solid; }
+.stamp-corner-tr { top: 12px; right: 12px; border-top: 2px solid; border-right: 2px solid; }
+.stamp-corner-bl { bottom: 12px; left: 12px; border-bottom: 2px solid; border-left: 2px solid; }
+.stamp-corner-br { bottom: 12px; right: 12px; border-bottom: 2px solid; border-right: 2px solid; }
+
+/* ── Vertical gold accent line ──────────────────────── */
+.v-gold-line {
+  position: relative;
+}
+.v-gold-line::before {
+  display: none; /* Now controlled by Framer Motion in GallerySection */
+}
+
+/* ── Occasion carousel marquee ──────────────────────── */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 28s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ── Gentle bob for decorative cards ────────────────── */
+.gentle-bob {
+  animation: gentleBob 6s ease-in-out infinite;
+}
+
+/* ── Metallic silver text ───────────────────────────── */
+.text-metallic-silver {
+  display: inline-block;
+  padding-bottom: 0.12em;
+  background: linear-gradient(90deg, #6B7280 0%, #F4F5F7 22%, #FFFFFF 38%, #A0A4AE 52%, #FFFFFF 68%, #9EA3AE 82%, #5A5F6A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-metallic-gold {
+  display: inline-block;
+  padding-bottom: 0.12em;
+  background: linear-gradient(90deg, #8A6010 0%, #D4A830 22%, #F4D870 38%, #C8A030 52%, #F0D060 68%, #C4980E 82%, #7A5808 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-metallic-rose-gold {
+  display: inline-block;
+  padding-bottom: 0.12em;
+  background: linear-gradient(90deg, #824840 0%, #C07870 22%, #DCA89E 38%, #B87870 52%, #D8A09A 68%, #B47068 82%, #7A3E36 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Section label ──────────────────────────────────── */
+.section-label {
+  letter-spacing: 0.3em;
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* ── Dark primary button ────────────────────────────── */
+.btn-dark-primary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--accent-bronze);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-dark-primary:hover {
+  background: var(--accent-bronze);
+  color: #0B0B0F;
+  box-shadow: 0 8px 24px rgba(183, 110, 121, 0.25);
+}
+
+/* ── Dark secondary button ──────────────────────────── */
+.btn-dark-secondary {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid rgba(183, 110, 121, 0.3);
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-dark-secondary:hover {
+  color: var(--accent-bronze);
+  border-color: var(--accent-bronze);
+}
+
+/* ── Dark input ─────────────────────────────────────── */
+.input-dark {
+  background: var(--bg-cream);
+  border: 1px solid rgba(183, 110, 121, 0.2);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+.input-dark::placeholder {
+  color: var(--text-muted);
+}
+.input-dark:focus {
+  border-color: var(--accent-bronze);
+}

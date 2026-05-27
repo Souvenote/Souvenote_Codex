@@ -1,0 +1,9 @@
+{
+  "name": "souvenote-codex",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix souvenote/frontend run dev -- --hostname 127.0.0.1 --port 3000",
+    "build": "npm --prefix souvenote/frontend run build",
+    "lint": "npm --prefix souvenote/frontend run lint"
+  }
+}
