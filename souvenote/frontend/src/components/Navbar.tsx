@@ -19,7 +19,7 @@ const cormorant = Cormorant_Garamond({
 const NAV_LINKS = [
   {
     label: "Personalize a Template",
-    href: "/cards",
+    href: "/options",
     subtext: "Browse curated designs and make them uniquely yours.",
   },
   {
@@ -79,9 +79,11 @@ const NAV_BORDER_OPTIONS = {
   platinumHairline: "1px solid rgba(232, 234, 238, 0.08)",
   goldSoft: "1px solid rgba(212, 175, 55, 0.20)",
   platinumInset: "1px solid rgba(232, 234, 238, 0.14)",
-};
+} as const;
 
-const ACTIVE_NAV_BORDER = NAV_BORDER_OPTIONS.goldSoft;
+type NavBorderOption = keyof typeof NAV_BORDER_OPTIONS;
+
+const ACTIVE_NAV_BORDER_OPTION: NavBorderOption = "goldSoft";
 
 export default function Navbar() {
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
@@ -105,7 +107,7 @@ export default function Navbar() {
           : "rgba(10, 10, 14, 0.75)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
-        border: ACTIVE_NAV_BORDER,
+        border: NAV_BORDER_OPTIONS[ACTIVE_NAV_BORDER_OPTION],
         boxShadow: scrolled
           ? "0 12px 40px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.04)"
           : "0 6px 24px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.04)",

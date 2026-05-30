@@ -4,9 +4,7 @@ import Image from "next/image";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 type HeroCardPreviewProps = {
-  lobsterClassName: string;
   poppinsClassName: string;
-  cormorantClassName: string;
 };
 
 function EdgeRays({ active }: { active: boolean }) {
@@ -81,6 +79,17 @@ export default function HeroCardPreview({
   const [showRays, setShowRays] = useState(false);
 
   useEffect(() => {
+    const video = videoRef.current;
+
+    if (video) {
+      video.muted = true;
+      video.currentTime = 0;
+      video.load();
+      requestAnimationFrame(() => {
+        video.play().catch(() => {});
+      });
+    }
+
     return () => {
       if (raysTimeoutRef.current) {
         clearTimeout(raysTimeoutRef.current);
@@ -239,8 +248,15 @@ export default function HeroCardPreview({
                 ref={videoRef}
                 autoPlay
                 muted
+                preload="auto"
                 playsInline
                 className="h-full w-full object-cover"
+                onLoadedMetadata={() => {
+                  if (!flipped && videoRef.current) {
+                    videoRef.current.currentTime = 0;
+                    videoRef.current.play().catch(() => {});
+                  }
+                }}
                 onEnded={triggerReveal}
               >
                 <source src="/assets/card-preview.mp4" type="video/mp4" />

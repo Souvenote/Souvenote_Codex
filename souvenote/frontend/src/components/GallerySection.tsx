@@ -6,7 +6,6 @@ import {
     useScroll,
     useTransform,
     useMotionValueEvent,
-    useReducedMotion,
 } from 'framer-motion';
 import CardCarousel from './CardCarousel';
 
@@ -23,14 +22,14 @@ export default function GallerySection({
     poppinsClassName,
     cormorantClassName,
 }: GallerySectionProps) {
-    const prefersReducedMotion = useReducedMotion();
     const sectionRef = useRef<HTMLElement>(null);
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
     // One-shot state: once true, never reverts.
-    const [phaseAComplete, setPhaseAComplete] = useState(!!prefersReducedMotion);
-    const [carouselActive, setCarouselActive] = useState(!!prefersReducedMotion);
-    const phaseAReady = !!prefersReducedMotion || phaseAComplete;
-    const carouselReady = !!prefersReducedMotion || carouselActive;
+    const [phaseAComplete, setPhaseAComplete] = useState(false);
+    const [carouselActive, setCarouselActive] = useState(false);
+    const phaseAReady = prefersReducedMotion || phaseAComplete;
+    const carouselReady = prefersReducedMotion || carouselActive;
 
     // Phase A: scroll-linked progress.
     const { scrollYProgress } = useScroll({
@@ -54,10 +53,24 @@ export default function GallerySection({
 
     // Detect Phase A completion.
     useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-        if (latest >= 0.84 && !phaseAComplete) {
+        if (!prefersReducedMotion && latest >= 0.84 && !phaseAComplete) {
             setPhaseAComplete(true);
         }
     });
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const syncMotionPreference = () => {
+            setPrefersReducedMotion(mediaQuery.matches);
+        };
+
+        syncMotionPreference();
+        mediaQuery.addEventListener('change', syncMotionPreference);
+
+        return () => {
+            mediaQuery.removeEventListener('change', syncMotionPreference);
+        };
+    }, []);
 
     // Activate carousel 1.5s after Phase B begins.
     useEffect(() => {
